@@ -22,6 +22,7 @@ const TTSControl: React.FC<TTSControlProps> = ({ bookKey, gridInsets }) => {
   const { getViewSettings } = useReaderStore();
 
   const [showPlayerSheet, setShowPlayerSheet] = useState(false);
+  const [miniPlayerHovered, setMiniPlayerHovered] = useState(false);
   const backButtonTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [shouldMountBackButton, setShouldMountBackButton] = useState(false);
   const [isBackButtonVisible, setIsBackButtonVisible] = useState(false);
@@ -51,7 +52,13 @@ const TTSControl: React.FC<TTSControlProps> = ({ bookKey, gridInsets }) => {
     playerStyle,
     miniPlayerMounted,
     buffering,
+    miniPlayerHovered,
   );
+  // A card unmounted under the pointer (the sheet replaced it) never reports
+  // pointerleave: drop the hold, or the card would never auto-hide again.
+  useEffect(() => {
+    if (!miniPlayerMounted) setMiniPlayerHovered(false);
+  }, [miniPlayerMounted]);
 
   useEffect(() => {
     if (tts.showBackToCurrentTTSLocation) {
@@ -129,6 +136,7 @@ const TTSControl: React.FC<TTSControlProps> = ({ bookKey, gridInsets }) => {
           onStop={handleStop}
           onExpand={handleExpand}
           onGetPlaybackInfo={tts.handleGetPlaybackInfo}
+          onPointerHoverChange={setMiniPlayerHovered}
         />
       )}
       {showPlayerSheet && (
@@ -147,6 +155,9 @@ const TTSControl: React.FC<TTSControlProps> = ({ bookKey, gridInsets }) => {
           onTogglePlay={tts.handleTogglePlay}
           onBackward={tts.handleBackward}
           onForward={tts.handleForward}
+          onHighlight={
+            tts.getController()?.supportsPassageHighlight ? tts.handleHighlight : undefined
+          }
           loopState={tts.loopState}
           onToggleLoop={tts.handleToggleLoop}
           onGetLyricLoopRange={tts.handleGetLyricLoopRange}

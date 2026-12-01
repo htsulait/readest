@@ -356,21 +356,6 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
   // scan (issue #5494).
   const autoImportGrantedFoldersRef = useRef<Set<string>>(new Set());
 
-  const getScrollKey = (group: string) => `library-scroll-${group || 'all'}`;
-
-  const saveScrollPosition = (group: string) => {
-    if (scrollRef.current) {
-      sessionStorage.setItem(getScrollKey(group), scrollRef.current.scrollTop.toString());
-    }
-  };
-
-  const restoreScrollPosition = useCallback((group: string) => {
-    const savedPosition = sessionStorage.getItem(getScrollKey(group));
-    if (savedPosition && scrollRef.current) {
-      scrollRef.current.scrollTop = parseInt(savedPosition, 10);
-    }
-  }, []);
-
   useTheme({ systemUIVisible: true, appThemeColor: 'base-200' });
   useUICSS();
 
@@ -455,7 +440,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
     window.history.replaceState(null, '', cleanHref);
   }, [searchParams]);
 
-  // Unified navigation function that handles scroll position and direction.
+  // Unified group navigation; also sets the navigation direction.
   // Workaround for a Next.js 16.2 static-export regression: navigating to a
   // same-pathname URL with an empty search string causes `router.replace()`
   // to silently no-op (e.g. `/library?group=foo` -> `/library`), which broke
@@ -469,9 +454,6 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
     (targetGroup: string, shelfId?: string) => {
       const params = new URLSearchParams(window.location.search);
       const currentGroup = params.get('group') || '';
-
-      // Save current scroll position BEFORE navigation
-      saveScrollPosition(currentGroup);
 
       // Detect and set navigation direction
       const direction = currentGroup && !targetGroup ? 'back' : 'forward';
@@ -916,11 +898,6 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
     setLibrarySearchConfig(config);
   }, [searchParams]);
 
-  useEffect(() => {
-    const group = searchParams?.get('group') || '';
-    restoreScrollPosition(group);
-  }, [searchParams, restoreScrollPosition]);
-
   // Track the current virtual group for the navigation header.
   useEffect(() => {
     const groupId = searchParams?.get('group') || '';
@@ -999,15 +976,15 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
     // casing must hash to the same key, so the in-place fast path in
     // importBook can recognize a re-import of the same file.
     const lookupIndex = buildBookLookupIndex(library, appService?.osPlatform);
-    const failedImports: Array<{ filename: string; errorMessage: string }> = [];
+    const failedImports: FailedImport[] = [];
     // Files the picker or drop skipped for their format are reported with this
-    // run's own failures, named together as their toast always did. A toast of
-    // their own was replaced by this run's success or failure toast (#6991).
+    // run's own failures, one row each so the dialog's count matches. A toast
+    // of their own was replaced by this run's success or failure toast (#6991).
     if (options.skipped?.length) {
-      failedImports.push({
-        filename: options.skipped.join(', '),
-        errorMessage: _(getImportErrorMessage('Unsupported format')),
-      });
+      const errorMessage = _(getImportErrorMessage('Unsupported format'));
+      for (const filename of options.skipped) {
+        failedImports.push({ filename, errorMessage });
+      }
     }
     const failedPaths: string[] = [];
     const successfulImports: string[] = [];
@@ -1984,6 +1961,9 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
     handleLibraryNavigation(group);
   };
 
+  const isWebPwa = appService?.appPlatform === 'web' && appService.hasSafeAreaInset;
+  const libraryBgClass = viewSettings?.isEink ? 'bg-base-100' : 'bg-base-200';
+
   if (
     !appService ||
     !insets ||
@@ -1991,7 +1971,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
     checkLastOpenBooks ||
     checkPendingLaunchLink
   ) {
-    return <div className='full-height bg-base-200' />;
+    return <div className={clsx('full-height bg-base-200', isWebPwa && 'fixed inset-0')} />;
   }
 
   const showBookshelf = libraryLoaded || libraryBooks.length > 0;
@@ -2002,12 +1982,13 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
       aria-label={_('Your Library')}
       className={clsx(
         'library-page text-base-content full-height flex select-none flex-col overflow-hidden',
-        viewSettings?.isEink ? 'bg-base-100' : 'bg-base-200',
+        libraryBgClass,
+        isWebPwa && 'fixed inset-0',
         appService?.hasRoundedWindow && isRoundedWindow && 'window-border rounded-window',
       )}
     >
       <div
-        className='relative top-0 z-40 w-full'
+        className={clsx('top-0 z-40 w-full', isWebPwa ? ['sticky', libraryBgClass] : 'relative')}
         role='banner'
         tabIndex={-1}
         aria-label={_('Library Header')}
@@ -2294,7 +2275,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
 
 const LibraryPage = () => {
   return (
-    <Suspense fallback={<div className='full-height' />}>
+    <Suspense fallback={<div className='full-height bg-base-200' />}>
       <LibraryPageWithSearchParams />
     </Suspense>
   );
