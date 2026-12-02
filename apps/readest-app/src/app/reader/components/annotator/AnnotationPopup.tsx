@@ -17,7 +17,6 @@ export interface AnnotationNoteEditorTarget {
 
 interface AnnotationPopupProps {
   bookKey: string;
-  dir: 'ltr' | 'rtl';
   isVertical: boolean;
   buttons: Array<{
     tooltipText: string;
@@ -53,7 +52,6 @@ interface AnnotationPopupProps {
 
 const AnnotationPopup: React.FC<AnnotationPopupProps> = ({
   bookKey,
-  dir,
   isVertical,
   buttons,
   notes,
@@ -100,7 +98,7 @@ const AnnotationPopup: React.FC<AnnotationPopupProps> = ({
     // still makes the stacking context without moving anything.
     // `pointer-events-none` keeps the cell-covering wrapper from swallowing
     // the taps outside the popup that dismiss it.
-    <div dir={dir} className='pointer-events-none absolute inset-0 z-[43]'>
+    <div className='pointer-events-none absolute inset-0 z-[43]'>
       <Popup
         width={boxWidth}
         height={boxHeight}
