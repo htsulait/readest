@@ -221,14 +221,14 @@ const ChatHistoryView: React.FC<ChatHistoryViewProps> = ({ bookKey }) => {
         )}
       </div>
 
-      {/* Floating New Chat button at bottom right.
+      {/* Floating New Chat button at bottom end.
           Use safe-area-inset-bottom so it doesn't get hidden behind the
           Android gesture pill / iOS home indicator on mobile.
           Use btn-primary colors to guarantee a visible contrast across
           both light and dark themes (previously bg-base-300 / text-base-content
           could collapse to a near-invisible solid black pill on some themes). */}
       <div
-        className='pointer-events-none absolute right-4'
+        className='pointer-events-none absolute end-4'
         style={{
           bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)',
         }}

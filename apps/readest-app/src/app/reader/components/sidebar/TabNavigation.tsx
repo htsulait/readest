@@ -7,6 +7,8 @@ import { LuMessageSquare } from 'react-icons/lu';
 
 import { useEnv } from '@/context/EnvContext';
 import { useTranslation } from '@/hooks/useTranslation';
+import i18n from '@/i18n/i18n';
+import { getDirFromLanguage } from '@/utils/rtl';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useThemeStore } from '@/store/themeStore';
 import { isForcedMobileLayout } from '../../utils/mobileLayout';
@@ -16,6 +18,7 @@ const TabNavigation: React.FC<{
   onTabChange: (tab: string) => void;
 }> = ({ activeTab, onTabChange }) => {
   const _ = useTranslation();
+  const isUiRtl = getDirFromLanguage(i18n.language) === 'rtl';
   const { appService } = useEnv();
   const { settings } = useSettingsStore();
   const isIPhoneDuo = useThemeStore((s) => s.isIPhoneDuo);
@@ -50,11 +53,11 @@ const TabNavigation: React.FC<{
       className={clsx(
         'bottom-tab border-base-300/50 bg-base-200 flex w-full border-t',
         'eink:border-base-content eink:bg-base-100',
-        appService?.hasRoundedWindow && 'rounded-window-bottom-left',
+        appService?.hasRoundedWindow &&
+          (isUiRtl ? 'rounded-window-bottom-right' : 'rounded-window-bottom-left'),
         isMobile && 'h-[65px]',
         besideDesktopFooter && 'eink:h-[52px]',
       )}
-      dir='ltr'
     >
       {tabs.map((tab) => (
         <div

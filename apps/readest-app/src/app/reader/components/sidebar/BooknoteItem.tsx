@@ -199,7 +199,7 @@ const BooknoteItem: React.FC<BooknoteItemProps> = ({
         )}
       >
         {/* Same anatomy as AnnotationNoteEditor — the field, then a
-            bottom-right Cancel/Save row — so a note reads the same whichever
+            bottom-end Cancel/Save row — so a note reads the same whichever
             editor opened it. This one keeps its content height: it sits in a
             list row, not in a sized popup or sheet. */}
         <div className='flex flex-col gap-2 p-2'>
@@ -214,7 +214,7 @@ const BooknoteItem: React.FC<BooknoteItemProps> = ({
             spellCheck={false}
             autoFocus
           />
-          <div className='flex shrink-0 justify-end gap-3' dir='ltr'>
+          <div className='flex shrink-0 justify-end gap-3'>
             <TextButton onClick={cancelEdit}>{_('Cancel')}</TextButton>
             <TextButton onClick={save} disabled={isBookmark && !draftText}>
               {_('Save')}
@@ -359,10 +359,7 @@ const BooknoteItem: React.FC<BooknoteItemProps> = ({
             </span>
             <BooknoteTimeLabel createdAt={item.createdAt} />
           </div>
-          <div
-            className={clsx('flex items-center justify-end gap-4', isEditable && 'w-full')}
-            dir='ltr'
-          >
+          <div className={clsx('flex items-center justify-end gap-4', isEditable && 'w-full')}>
             <button
               onClick={handleCopyLink}
               className={clsx(

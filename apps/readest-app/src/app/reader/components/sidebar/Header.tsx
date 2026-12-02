@@ -30,9 +30,8 @@ const SidebarHeader: React.FC<{
       ref={headerRef}
       className={clsx(
         'sidebar-header flex h-11 items-center justify-between pe-2',
-        isTrafficLightVisible ? 'ps-1.5 sm:ps-20' : 'ps-1.5',
+        isTrafficLightVisible ? 'ps-1.5 sm:ltr:ps-20' : 'ps-1.5',
       )}
-      dir='ltr'
     >
       <div className='flex items-center gap-x-8'>
         <button
@@ -53,7 +52,7 @@ const SidebarHeader: React.FC<{
           title={isSearchBarVisible ? _('Hide Search Bar') : _('Show Search Bar')}
           onClick={onToggleSearchBar}
           className={clsx(
-            'btn btn-ghost left-0 h-8 min-h-8 w-8 p-0',
+            'btn btn-ghost start-0 h-8 min-h-8 w-8 p-0',
             isSearchBarVisible ? 'bg-base-300' : '',
           )}
         >
@@ -73,7 +72,7 @@ const SidebarHeader: React.FC<{
         >
           <BookMenu />
         </Dropdown>
-        <div className='right-0 hidden h-8 w-8 items-center justify-center sm:flex'>
+        <div className='end-0 hidden h-8 w-8 items-center justify-center sm:flex'>
           <button
             title={isPinned ? _('Unpin Sidebar') : _('Pin Sidebar')}
             onClick={onTogglePin}
