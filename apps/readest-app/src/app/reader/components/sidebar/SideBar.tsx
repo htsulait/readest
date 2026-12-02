@@ -6,8 +6,9 @@ import { useBookData, useBookConfig } from '@/store/bookDataStore';
 import { useReaderStore } from '@/store/readerStore';
 import { useSidebarStore } from '@/store/sidebarStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import i18n from '@/i18n/i18n';
 import { eventDispatcher } from '@/utils/event';
-import { getBookDirFromLanguage } from '@/utils/book';
+import { getDirFromLanguage } from '@/utils/rtl';
 import { getPanelHorizontalInsetStyle, getPanelTopInset } from '@/utils/insets';
 import { useEnv } from '@/context/EnvContext';
 import { useSwipeToDismiss } from '@/hooks/useSwipeToDismiss';
@@ -27,6 +28,7 @@ const MAX_SIDEBAR_WIDTH = 0.45;
 
 const SideBar = ({}) => {
   const _ = useTranslation();
+  const isUiRtl = getDirFromLanguage(i18n.language) === 'rtl';
   const { appService } = useEnv();
   const { settings } = useSettingsStore();
   const { updateAppTheme, safeAreaInsets, systemUIVisible, statusBarHeight, isIPhoneDuo } =
@@ -199,7 +201,6 @@ const SideBar = ({}) => {
     return null;
   }
   const { book, bookDoc } = bookData;
-  const languageDir = getBookDirFromLanguage(bookDoc.metadata.language);
   // On the annotations tab the header search icon drives the annotation
   // search in the toolbar instead of the in-book text search.
   const isAnnotationsTab = bookConfig?.viewSettings?.sideBarTab === 'annotations';
@@ -218,14 +219,15 @@ const SideBar = ({}) => {
           'sidebar-container flex min-w-60 select-none flex-col',
           'full-height transition-[padding-top] duration-300',
           viewSettings?.isEink ? 'bg-base-100' : 'bg-base-200',
-          appService?.hasRoundedWindow && 'rounded-window-top-left rounded-window-bottom-left',
+          appService?.hasRoundedWindow &&
+            (isUiRtl
+              ? 'rounded-window-top-right rounded-window-bottom-right'
+              : 'rounded-window-top-left rounded-window-bottom-left'),
           isSideBarPinned ? 'z-20' : 'z-[45] shadow-2xl',
-          // Physical edge: the sidebar sits on the left whatever the book's `dir`.
-          viewSettings?.isEink && 'border-base-content border-r',
+          viewSettings?.isEink && 'border-base-content border-e',
         )}
         role='navigation'
         aria-label={_('Sidebar')}
-        dir={viewSettings?.rtl && languageDir === 'rtl' ? 'rtl' : 'ltr'}
         style={{
           width: isMobile ? '100%' : `${sideBarWidth}`,
           maxWidth: isMobile ? '100%' : `${MAX_SIDEBAR_WIDTH * 100}%`,
@@ -237,9 +239,13 @@ const SideBar = ({}) => {
             statusBarHeight,
             safeAreaInsets,
           })}px`,
-          // iPhone Duo's status-bar strip reports as a large left/right inset
-          // (#6307). A side panel is only padded on its screen edge (left).
-          ...getPanelHorizontalInsetStyle(safeAreaInsets, isIPhoneDuo, isMobile, 'left'),
+          // A side panel needs cutout padding at its outer screen edge.
+          ...getPanelHorizontalInsetStyle(
+            safeAreaInsets,
+            isIPhoneDuo,
+            isMobile,
+            isUiRtl ? 'right' : 'left',
+          ),
         }}
       >
         <style jsx>{`
@@ -255,7 +261,7 @@ const SideBar = ({}) => {
         `}</style>
         <div
           className={clsx(
-            'drag-bar absolute -right-2 top-0 h-full w-0.5 cursor-col-resize bg-transparent p-1',
+            'drag-bar absolute -end-2 top-0 h-full w-0.5 cursor-col-resize bg-transparent p-1',
             isMobile && 'hidden',
           )}
           role='slider'
