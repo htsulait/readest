@@ -11,6 +11,7 @@ import {
 import { useTranslation } from '@/hooks/useTranslation';
 import { useResponsiveSize } from '@/hooks/useResponsiveSize';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useTrafficLightStore } from '@/store/trafficLightStore';
 import { NotebookTab } from '@/store/notebookStore';
 import { getNotebookTabs } from './notebookTabs';
 
@@ -30,6 +31,7 @@ const NotebookHeader: React.FC<{
   handleTogglePin,
 }) => {
   const _ = useTranslation();
+  const trafficLightsVisible = useTrafficLightStore((s) => s.isTrafficLightVisible);
   const iconSize15 = useResponsiveSize(15);
   const iconSize18 = useResponsiveSize(18);
   const { setSettingsDialogBookKey, setActiveSettingsItemId, setSettingsDialogOpen } =
@@ -57,8 +59,13 @@ const NotebookHeader: React.FC<{
   );
 
   return (
-    <div className='notebook-header relative flex h-11 items-center px-3' dir='ltr'>
-      <div className='absolute inset-0 z-[-1] flex items-center justify-center space-x-2'>
+    <div
+      className={clsx(
+        'notebook-header relative flex h-11 items-center px-3',
+        trafficLightsVisible && 'sm:rtl:pe-20',
+      )}
+    >
+      <div className='absolute inset-0 z-[-1] flex items-center justify-center gap-2'>
         <TitleIcon size={iconSize18} />
         <div className='notebook-title text-sm font-medium'>{title}</div>
       </div>
@@ -75,7 +82,7 @@ const NotebookHeader: React.FC<{
           {isPinned ? <MdPushPin size={iconSize15} /> : <MdOutlinePushPin size={iconSize15} />}
         </button>
         {!isFullScreenMobile && closeButton}
-        <div className='ml-auto flex items-center'>
+        <div className='ms-auto flex items-center'>
           {settings && (
             <button
               title={settings.label}

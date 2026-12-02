@@ -15,7 +15,8 @@ import { useSwipeToDismiss } from '@/hooks/useSwipeToDismiss';
 import { usePanelResize } from '@/hooks/usePanelResize';
 import { eventDispatcher } from '@/utils/event';
 import { BookNote } from '@/types/book';
-import { getBookDirFromLanguage } from '@/utils/book';
+import i18n from '@/i18n/i18n';
+import { getDirFromLanguage } from '@/utils/rtl';
 import { getPanelHorizontalInsetStyle, getPanelTopInset } from '@/utils/insets';
 import { nextBooknoteStamp } from '@/utils/booknoteStamp';
 import { Overlay } from '@/components/Overlay';
@@ -38,6 +39,7 @@ const MAX_NOTEBOOK_WIDTH = 0.45;
 
 const Notebook: React.FC = () => {
   const _ = useTranslation();
+  const isUiRtl = getDirFromLanguage(i18n.language) === 'rtl';
   const { envConfig, appService } = useEnv();
   const { settings } = useSettingsStore();
   const { updateAppTheme, safeAreaInsets, systemUIVisible, statusBarHeight, isIPhoneDuo } =
@@ -202,7 +204,6 @@ const Notebook: React.FC = () => {
     .sort((a, b) => a.createdAt - b.createdAt);
   const viewSettings = getViewSettings(sideBarBookKey);
   if (!bookData?.bookDoc) return null;
-  const languageDir = getBookDirFromLanguage(bookData.bookDoc.metadata.language);
 
   return isNotebookVisible ? (
     <>
@@ -215,17 +216,18 @@ const Notebook: React.FC = () => {
       <div
         ref={notebookRef}
         className={clsx(
-          'notebook-container right-0 flex min-w-60 select-none flex-col',
+          'notebook-container end-0 flex min-w-60 select-none flex-col',
           'full-height font-sans text-base font-normal transition-[padding-top] duration-300 sm:text-sm',
           viewSettings?.isEink ? 'bg-base-100' : 'bg-base-200',
-          appService?.hasRoundedWindow && 'rounded-window-top-right rounded-window-bottom-right',
+          appService?.hasRoundedWindow &&
+            (isUiRtl
+              ? 'rounded-window-top-left rounded-window-bottom-left'
+              : 'rounded-window-top-right rounded-window-bottom-right'),
           isNotebookPinned ? 'z-20' : 'z-[45] shadow-2xl',
-          // Physical edge: the notebook sits on the right whatever the book's `dir`.
-          viewSettings?.isEink && 'border-base-content border-l',
+          viewSettings?.isEink && 'border-base-content border-s',
         )}
         role='group'
         aria-label={_('Notebook')}
-        dir={viewSettings?.rtl && languageDir === 'rtl' ? 'rtl' : 'ltr'}
         style={{
           width: isMobile ? '100%' : notebookWidth,
           maxWidth: isMobile ? '100%' : `${MAX_NOTEBOOK_WIDTH * 100}%`,
@@ -237,9 +239,13 @@ const Notebook: React.FC = () => {
             statusBarHeight,
             safeAreaInsets,
           })}px`,
-          // iPhone Duo's status-bar strip reports as a large left/right inset
-          // (#6307). A side panel is only padded on its screen edge (right).
-          ...getPanelHorizontalInsetStyle(safeAreaInsets, isIPhoneDuo, isMobile, 'right'),
+          // A side panel needs cutout padding at its outer screen edge.
+          ...getPanelHorizontalInsetStyle(
+            safeAreaInsets,
+            isIPhoneDuo,
+            isMobile,
+            isUiRtl ? 'left' : 'right',
+          ),
         }}
       >
         <style jsx>{`
@@ -252,7 +258,7 @@ const Notebook: React.FC = () => {
         `}</style>
         <div
           className={clsx(
-            'drag-bar absolute -left-2 top-0 h-full w-0.5 cursor-col-resize bg-transparent p-2',
+            'drag-bar absolute -start-2 top-0 h-full w-0.5 cursor-col-resize bg-transparent p-2',
             isMobile && 'hidden',
           )}
           role='slider'

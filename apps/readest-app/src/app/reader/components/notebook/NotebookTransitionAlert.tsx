@@ -33,7 +33,7 @@ const NotebookTransitionAlert: React.FC<NotebookTransitionAlertProps> = ({
           )}
         </p>
       </div>
-      <div className='flex flex-wrap items-center justify-end gap-2' dir='ltr'>
+      <div className='flex flex-wrap items-center justify-end gap-2'>
         <button type='button' className='eink-bordered btn btn-ghost btn-sm' onClick={onKeepOpen}>
           {_('Keep open')}
         </button>

@@ -3,6 +3,8 @@ import React from 'react';
 
 import { useEnv } from '@/context/EnvContext';
 import { useTranslation } from '@/hooks/useTranslation';
+import i18n from '@/i18n/i18n';
+import { getDirFromLanguage } from '@/utils/rtl';
 import { useSettingsStore } from '@/store/settingsStore';
 import { BUILTIN_PROVIDER_IDS } from '@/services/dictionaries/types';
 import { useCustomDictionaryStore } from '@/store/customDictionaryStore';
@@ -19,6 +21,7 @@ const NotebookTabNavigation: React.FC<NotebookTabNavigationProps> = ({
   onTabChange,
 }) => {
   const _ = useTranslation();
+  const isUiRtl = getDirFromLanguage(i18n.language) === 'rtl';
   const { appService } = useEnv();
   const { settings } = useSettingsStore();
   const aiEnabled = settings?.aiSettings?.enabled ?? false;
@@ -45,9 +48,9 @@ const NotebookTabNavigation: React.FC<NotebookTabNavigationProps> = ({
       className={clsx(
         'bottom-tab border-base-300/50 bg-base-200/20 flex min-h-[52px] w-full border-t',
         'eink:border-base-content eink:bg-base-100 eink:h-[52px]',
-        appService?.hasRoundedWindow && 'rounded-window-bottom-right',
+        appService?.hasRoundedWindow &&
+          (isUiRtl ? 'rounded-window-bottom-left' : 'rounded-window-bottom-right'),
       )}
-      dir='ltr'
     >
       {tabs.map((tab) => (
         <div
