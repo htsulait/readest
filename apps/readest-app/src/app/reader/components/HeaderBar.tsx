@@ -9,8 +9,11 @@ import { useEnv } from '@/context/EnvContext';
 import { useThemeStore } from '@/store/themeStore';
 import { useReaderStore } from '@/store/readerStore';
 import { useBookData, useBookDataStore } from '@/store/bookDataStore';
+import { useNotebookStore } from '@/store/notebookStore';
 import { useSidebarStore } from '@/store/sidebarStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import i18n from '@/i18n/i18n';
+import { getDirFromLanguage } from '@/utils/rtl';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTrafficLightStore } from '@/store/trafficLightStore';
 import { useTrafficLight } from '@/hooks/useTrafficLight';
@@ -63,6 +66,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
   onDropdownOpenChange,
 }) => {
   const _ = useTranslation();
+  const isUiRtl = getDirFromLanguage(i18n.language) === 'rtl';
   const { envConfig, appService } = useEnv();
   const { settings } = useSettingsStore();
   const headerRef = useRef<HTMLDivElement>(null);
@@ -71,6 +75,8 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
   const { bookKeys, hoveredBookKey } = useReaderStore();
   const { isDarkMode, systemUIVisible, statusBarHeight, isIPhoneDuo } = useThemeStore();
   const { isSideBarVisible, getIsSideBarVisible } = useSidebarStore();
+  const isNotebookVisible = useNotebookStore((s) => s.isNotebookVisible);
+  const leftPanelVisible = isUiRtl ? isNotebookVisible : isSideBarVisible;
   const { getView, getViewSettings, setHoveredBookKey } = useReaderStore();
   const viewSettings = getViewSettings(bookKey);
   const bookData = useBookData(bookKey);
@@ -126,7 +132,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
   useEffect(() => {
     if (!appService?.hasTrafficLight) return;
 
-    if (hoveredBookKey === bookKey && isTopLeft) {
+    if (isTopLeft && (hoveredBookKey === bookKey || (isUiRtl && leftPanelVisible))) {
       setTrafficLightVisibility(true);
       return;
     }
@@ -135,16 +141,18 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
     // next doesn't flash the buttons off. Cancel it on unmount: closing the
     // last book writes `hoveredBookKey = null` and then routes to the library,
     // so an uncancelled timer comes due after the library header has already
-    // asked for the buttons and hides them there (#6222). `getIsSideBarVisible`
-    // is why an open sidebar masked this — it short-circuits the same hide.
+    // asked for the buttons and hides them there (#6222).
     const timeout = setTimeout(() => {
-      if (!getIsSideBarVisible()) {
+      const panelVisible = isUiRtl
+        ? useNotebookStore.getState().isNotebookVisible
+        : getIsSideBarVisible();
+      if (!panelVisible) {
         setTrafficLightVisibility(false);
       }
     }, 100);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appService, hoveredBookKey]);
+  }, [appService, hoveredBookKey, bookKey, isTopLeft, isUiRtl, leftPanelVisible]);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -177,7 +185,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
 
   useSpatialNavigation(headerRef, isHeaderVisible);
   const trafficLightInHeader =
-    appService?.hasTrafficLight && !trafficLightInFullscreen && !isSideBarVisible && isTopLeft;
+    appService?.hasTrafficLight && !trafficLightInFullscreen && !leftPanelVisible && isTopLeft;
   const windowButtonVisible =
     appService?.hasWindowBar && !isTrafficLightVisible && !trafficLightInHeader;
 
@@ -188,7 +196,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
         // padding, so on notch devices its box covers the top inset strip and
         // swallowed long presses on text rendered there (#5429) — children
         // that take input restore pointer-events themselves.
-        'pointer-events-none left-0 top-0 w-full',
+        'pointer-events-none start-0 top-0 w-full',
         isHeaderVisible && 'bg-base-100',
         window.innerWidth < 640 ? 'fixed z-20' : 'absolute',
       )}
@@ -227,8 +235,9 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
       />
       <div
         className={clsx(
-          'bg-base-100 absolute left-0 right-0 top-0 z-10',
-          appService?.hasRoundedWindow && 'rounded-window-top-right',
+          'bg-base-100 absolute inset-x-0 top-0 z-10',
+          appService?.hasRoundedWindow &&
+            (isUiRtl ? 'rounded-window-top-left' : 'rounded-window-top-right'),
           isHeaderVisible ? 'visible' : 'hidden',
         )}
         style={{
@@ -240,15 +249,24 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
         role='banner'
         aria-label={_('Header Bar')}
         className={clsx(
-          `header-bar bg-base-100 absolute top-0 flex h-11 w-full items-center pr-4`,
+          `header-bar bg-base-100 absolute top-0 flex h-11 w-full items-center`,
           // The desktop wrapper has no z-index, so at z-10 the open menu ties
           // with the page chrome rendered later (the footer's tap strip) and
           // loses where they overlap (#7966).
           isDropdownOpen ? 'z-20' : 'z-10',
           `shadow-xs eink:border-b eink:border-base-content transition-[opacity,margin-top] duration-300`,
-          trafficLightInHeader ? 'pl-20' : isSideBarVisible ? 'ps-4' : 'ps-4 sm:ps-1.5',
-          appService?.hasRoundedWindow && 'rounded-window-top-right',
-          !isSideBarVisible && appService?.hasRoundedWindow && 'rounded-window-top-left',
+          trafficLightInHeader
+            ? isUiRtl
+              ? 'pe-20 ps-4'
+              : 'ps-20 pe-4'
+            : isSideBarVisible
+              ? 'ps-4 pe-4'
+              : 'ps-4 pe-4 sm:ps-1.5',
+          appService?.hasRoundedWindow &&
+            (isUiRtl ? 'rounded-window-top-left' : 'rounded-window-top-right'),
+          !isSideBarVisible &&
+            appService?.hasRoundedWindow &&
+            (isUiRtl ? 'rounded-window-top-right' : 'rounded-window-top-left'),
           isHoveredAnim && 'hover-bar-anim',
           isHeaderVisible ? 'pointer-events-auto visible' : 'pointer-events-none opacity-0',
           isDropdownOpen && 'header-bar-pinned',
@@ -258,7 +276,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
             ? `${Math.max(insets.top, statusBarHeight)}px`
             : `${insets.top}px`,
           // iPhone Duo's status-bar strip reports as a large left/right inset
-          // (#6307); clear it without losing the header's own ps-4/pr-4 padding.
+          // (#6307); clear it without losing the header's own ps-4/pe-4 padding.
           ...getHorizontalInsetStyle(insets, isIPhoneDuo, 16),
         }}
         onFocus={() =>

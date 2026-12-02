@@ -10,6 +10,8 @@ import { useReaderProgressStore } from '@/store/readerProgressStore';
 import { useSidebarStore } from '@/store/sidebarStore';
 import { useBookDataStore } from '@/store/bookDataStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import i18n from '@/i18n/i18n';
+import { getDirFromLanguage } from '@/utils/rtl';
 import { useDrag } from '@/hooks/useDrag';
 import { getGridTemplate, getInsetEdges } from '@/utils/grid';
 import { getRendererLayout, isRendererSpread } from '@/utils/duo';
@@ -86,7 +88,7 @@ interface BooksGridProps {
  */
 interface BookCellProps {
   bookKey: string;
-  index: number;
+  isTopLeft: boolean;
   gridInsets: Insets;
   // The cell's insets for the toolbar chrome that shows with the status bar:
   // on iPhone Duo those recorded with the status bar shown, elsewhere the live
@@ -109,7 +111,7 @@ interface BookCellProps {
 
 const BookCellInner: React.FC<BookCellProps> = ({
   bookKey,
-  index,
+  isTopLeft,
   gridInsets: cellInsets,
   chromeInsets: chromeCellInsets,
   spansWidth,
@@ -235,7 +237,7 @@ const BookCellInner: React.FC<BookCellProps> = ({
         gridInsets={chromeGridInsets}
         screenInsets={screenInsets}
         bookTitle={book.title}
-        isTopLeft={index === 0}
+        isTopLeft={isTopLeft}
         isHoveredAnim={isHoveredAnim}
         onCloseBook={onCloseBook}
         onGoToLibrary={onGoToLibrary}
@@ -371,17 +373,27 @@ const BookCellInner: React.FC<BookCellProps> = ({
 
 const BookCell = React.memo(BookCellInner);
 
-const getPerBookInsets = (bookKeys: string[], insets: Insets | null, aspectRatio: number) => {
+const getPerBookInsets = (
+  bookKeys: string[],
+  insets: Insets | null,
+  aspectRatio: number,
+  mirrorEdges = false,
+) => {
   if (!insets) return [];
   return bookKeys.map((_bookKey, index) => {
     const { top, right, bottom, left } = getInsetEdges(index, bookKeys.length, aspectRatio);
     return {
       top: top ? insets.top : 0,
-      right: right ? insets.right : 0,
+      right: (mirrorEdges ? left : right) ? insets.right : 0,
       bottom: bottom ? insets.bottom : 0,
-      left: left ? insets.left : 0,
+      left: (mirrorEdges ? right : left) ? insets.left : 0,
     };
   });
+};
+
+const isTopLeftCell = (index: number, count: number, aspectRatio: number, rtl: boolean) => {
+  const edges = getInsetEdges(index, count, aspectRatio);
+  return edges.top && (rtl ? edges.right : edges.left);
 };
 
 const cellSpansWidth = (index: number, count: number, aspectRatio: number) => {
@@ -396,6 +408,7 @@ const clampSplit = (percent: number) =>
 
 const BooksGrid: React.FC<BooksGridProps> = ({ bookKeys, onCloseBook, onGoToLibrary }) => {
   const _ = useTranslation();
+  const isUiRtl = getDirFromLanguage(i18n.language) === 'rtl';
   const { appService } = useEnv();
   // Per-field selectors — see store/readerProgressStore.ts header. The grid
   // only re-renders on hoveredBookKey changes (header/footer toggle);
@@ -485,11 +498,11 @@ const BooksGrid: React.FC<BooksGridProps> = ({ bookKeys, onCloseBook, onGoToLibr
     [screenInsets, statusBarShownInsets, isIPhoneDuo, alwaysShowStatusBar, aspectRatio],
   );
   const perBookChromeInsets = useMemo<Insets[]>(
-    () => getPerBookInsets(bookKeys, chromeScreenInsets, aspectRatio),
+    () => getPerBookInsets(bookKeys, chromeScreenInsets, aspectRatio, isUiRtl),
     // aspectRatio is recomputed every render but its value is window-derived
     // and won't change between resizes; including it explicitly so an
     // orientation change still busts the cache.
-    [bookKeys, chromeScreenInsets, aspectRatio],
+    [bookKeys, chromeScreenInsets, aspectRatio, isUiRtl],
   );
   // On iPhone Duo the reading page keeps the top and side insets seen with the
   // status bar hidden, so showing the toolbar (and with it the status strip) does not
@@ -564,7 +577,7 @@ const BooksGrid: React.FC<BooksGridProps> = ({ bookKeys, onCloseBook, onGoToLibr
         <BookCell
           key={bookKey}
           bookKey={bookKey}
-          index={index}
+          isTopLeft={isTopLeftCell(index, bookKeys.length, aspectRatio, isUiRtl)}
           gridInsets={perBookGridInsets[index]!}
           chromeInsets={perBookChromeInsets[index]!}
           spansWidth={cellSpansWidth(index, bookKeys.length, aspectRatio)}
