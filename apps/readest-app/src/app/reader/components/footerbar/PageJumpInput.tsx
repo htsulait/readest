@@ -206,6 +206,9 @@ const PageJumpInput: React.FC<PageJumpInputProps> = ({
 
   return (
     <div
+      // Left to right like the corner readout: the footer takes the book's
+      // direction, and in an RTL book "1 / 9" was drawn as "9 / 1".
+      dir='ltr'
       className={clsx(
         'relative flex items-center rounded-md text-nowrap tabular-nums transition-colors',
         editing
