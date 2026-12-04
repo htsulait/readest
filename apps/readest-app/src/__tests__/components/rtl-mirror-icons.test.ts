@@ -39,7 +39,6 @@ const OWNED_ELSEWHERE = [
   'app/reader/components/FootnotePopup.tsx',
   'app/reader/components/sidebar/Header.tsx',
   'app/reader/components/notebook/Header.tsx',
-  'app/opds/',
 ];
 
 const walk = (dir: string): string[] =>

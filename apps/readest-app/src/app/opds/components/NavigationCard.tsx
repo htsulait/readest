@@ -44,7 +44,7 @@ export function NavigationCard({
             </span>
           )}
         </span>
-        <IoChevronForward className='text-base-content/40 h-5 w-5 shrink-0' />
+        <IoChevronForward className='rtl:-scale-x-100 text-base-content/40 h-5 w-5 shrink-0' />
       </button>
     );
   }
@@ -73,7 +73,7 @@ export function NavigationCard({
             )}
           </div>
           <div className='flex h-full items-center justify-center'>
-            <IoChevronForward className='text-base-content/40 h-5 w-5 shrink-0' />
+            <IoChevronForward className='rtl:-scale-x-100 text-base-content/40 h-5 w-5 shrink-0' />
           </div>
         </div>
       </div>
