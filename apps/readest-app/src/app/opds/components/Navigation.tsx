@@ -141,7 +141,7 @@ export function Navigation({
               disabled={!canGoBack}
               title={_('Back')}
             >
-              <IoChevronBack className='h-6 w-6' />
+              <IoChevronBack className='rtl:-scale-x-100 h-6 w-6' />
             </button>
           )}
           {onForward && (
@@ -151,7 +151,7 @@ export function Navigation({
               disabled={!canGoForward}
               title={_('Forward')}
             >
-              <IoChevronForward className='h-6 w-6' />
+              <IoChevronForward className='rtl:-scale-x-100 h-6 w-6' />
             </button>
           )}
         </div>
