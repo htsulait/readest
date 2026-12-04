@@ -820,3 +820,24 @@ describe('RSVPOverlay — fine-grained WPM entry (#5820)', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 });
+
+// The progress bar above the transport fills physically left to right, like
+// read-aloud's. In an RTL UI the transport row inherited dir='rtl' and ran the
+// other way, with "back 15 words" at the right end of a bar that fills from the
+// left. Like read-aloud's transport, the row stays left to right.
+describe('RSVPOverlay — transport direction', () => {
+  afterEach(() => {
+    cleanup();
+    document.documentElement.removeAttribute('dir');
+  });
+
+  test('lays the transport out left to right in an RTL UI', () => {
+    document.documentElement.dir = 'rtl';
+    const state = buildState({
+      words: [{ text: 'مرحبا', orpIndex: 1, pauseMultiplier: 1 }],
+    });
+    const { getByRole } = renderOverlay(state);
+    const back = getByRole('button', { name: 'Skip back 15 words' });
+    expect(back.parentElement!.closest('[dir]')?.getAttribute('dir')).toBe('ltr');
+  });
+});

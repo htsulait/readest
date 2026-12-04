@@ -1247,8 +1247,10 @@ const RSVPOverlay: React.FC<RSVPOverlayProps> = ({
         {/* Playback controls — a single full-width flex row on mobile so the
             audio toggle (far left) and settings gear (far right) flank the
             centered transport in normal flow instead of overlapping it from an
-            absolute corner; a centered cluster on md+ where there is room. */}
-        <div className='flex items-center justify-between md:justify-center md:gap-2'>
+            absolute corner; a centered cluster on md+ where there is room.
+            Left to right in every UI language, like read-aloud's transport:
+            the progress bar above it fills physically left to right. */}
+        <div dir='ltr' className='flex items-center justify-between md:justify-center md:gap-2'>
           {/* Audio (TTS) read-along toggle — starts TTS from the displayed word,
               or stops it when engaged (decision 5, #3235). Far-left peer of the
               transport so the centered play button stays centered and nothing
