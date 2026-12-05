@@ -108,7 +108,15 @@ const GroupItem: React.FC<GroupItemProps> = ({
   };
 
   return (
-    <div className={clsx('group-item', appService?.hasContextMenu ? 'cursor-pointer' : '')}>
+    <div
+      className={clsx(
+        'group-item',
+        // Group names take their own direction (dir='auto') and inherit this
+        // alignment, so they line up with the UI. See BookItem.
+        'text-left rtl:text-right',
+        appService?.hasContextMenu ? 'cursor-pointer' : '',
+      )}
+    >
       <div
         title={coverOnly ? groupLabel : undefined}
         className={clsx(
@@ -211,7 +219,7 @@ const GroupItem: React.FC<GroupItemProps> = ({
           <div
             title={groupLabel}
             dir='auto'
-            className='text-base-content/75 w-28 min-w-24 max-w-40 overflow-hidden text-ellipsis text-base font-semibold [text-align:match-parent]'
+            className='text-base-content/75 w-28 min-w-24 max-w-40 overflow-hidden text-ellipsis text-base font-semibold'
           >
             {groupLabel}
           </div>
@@ -236,7 +244,7 @@ const GroupItem: React.FC<GroupItemProps> = ({
             <h4
               title={groupLabel}
               dir='auto'
-              className='block overflow-hidden text-ellipsis whitespace-nowrap text-xs font-semibold [text-align:match-parent]'
+              className='block overflow-hidden text-ellipsis whitespace-nowrap text-xs font-semibold'
             >
               {groupLabel}
             </h4>

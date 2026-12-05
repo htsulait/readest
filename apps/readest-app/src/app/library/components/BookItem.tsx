@@ -202,20 +202,23 @@ const BookItem: React.FC<BookItemProps> = ({
       {!coverOnly && (
         <div
           className={clsx(
-            'flex w-full flex-col p-0',
+            // Each line below takes its own direction, so an English title in
+            // an RTL UI (or an Arabic one in an LTR UI) is cut at its own end.
+            // A physical alignment here is inherited as is, keeping every line
+            // aligned with the UI: a logical one would follow each line's
+            // direction instead, and `text-align: match-parent` isn't
+            // supported in Chromium.
+            'flex w-full flex-col p-0 text-left rtl:text-right',
             mode === 'grid' && 'pt-2',
             mode === 'list' && 'gap-1 py-0',
           )}
         >
           <div className={clsx('min-w-0 flex-1', mode === 'list' && 'flex flex-col gap-1')}>
-            {/* A title takes its own direction, so an English title in an RTL UI
-                (or an Arabic one in an LTR UI) is cut at its end, not its start.
-                match-parent keeps it aligned with the UI. */}
             <h4
               title={book.title}
               dir='auto'
               className={clsx(
-                'overflow-hidden text-ellipsis font-semibold [text-align:match-parent]',
+                'overflow-hidden text-ellipsis font-semibold',
                 mode === 'grid' && 'block whitespace-nowrap text-xs',
                 mode === 'list' && 'text-base max-sm:[overflow-wrap:anywhere] sm:line-clamp-1',
               )}
@@ -223,16 +226,18 @@ const BookItem: React.FC<BookItemProps> = ({
               {book.title}
             </h4>
             {mode === 'list' && (
-              <p className='text-neutral-content line-clamp-1 text-sm'>
+              <p dir='auto' className='text-neutral-content line-clamp-1 text-sm'>
                 {formatAuthors(book.author, book.primaryLanguage) || ''}
               </p>
             )}
           </div>
           {mode === 'list' && seriesText && (
-            <p className='text-neutral-content line-clamp-1 text-sm'>{seriesText}</p>
+            <p dir='auto' className='text-neutral-content line-clamp-1 text-sm'>
+              {seriesText}
+            </p>
           )}
           {mode === 'list' && (
-            <h4 className='text-neutral-content line-clamp-1 text-sm'>
+            <h4 dir='auto' className='text-neutral-content line-clamp-1 text-sm'>
               {formatDescription(book.metadata?.description)}
             </h4>
           )}
