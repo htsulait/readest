@@ -388,3 +388,22 @@ describe('PageJumpInput', () => {
     expect(sizer.textContent).toBe('251 / 251');
   });
 });
+
+// The footer bar takes the book's direction. Inheriting `dir='rtl'` in an RTL
+// book, the bidi algorithm drew "94 / 251" as "251 / 94". Like the corner
+// readout (progress-bar-rtl-ui.browser.test.tsx), the fraction reads left to
+// right in every book and UI direction.
+describe('PageJumpInput in an RTL book', () => {
+  it('lays the fraction out left to right', () => {
+    mocks.state.progress = { pageinfo: { current: 93, next: 94, total: 251 } };
+    mocks.state.viewSettings = { progressStyle: 'fraction', rtl: true };
+    mocks.state.bookData = { isFixedLayout: false, bookDoc: {} };
+    const { getByRole } = render(
+      <div dir='rtl'>
+        <PageJumpInput bookKey='book1' />
+      </div>,
+    );
+    const input = getByRole('textbox', { name: 'Go to Page' });
+    expect(input.closest('[dir]')?.getAttribute('dir')).toBe('ltr');
+  });
+});
